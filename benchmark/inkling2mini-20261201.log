@@ -1,0 +1,166 @@
+[autodetect] thinking-control='reasoning_effort' off={"reasoning_effort": "none"} (set VERIFY_THINK_OFF/ON to override)
+
+========== CONFIG FINGERPRINT ==========
+  endpoint       : http://localhost:8080  (mode=chat)
+  model          : inkling-2-mini
+  serving pid    : 193894 (largest process in container llama-server)
+  log source     : docker
+  GPUs measured  : all (1 card(s); the serving process uses every card)
+  served ctx     : 262144  (slots=1)
+capture: KV cache type unavailable (not in argv, /props or the boot log)
+  serving argv   : model=/gguf/Inkling-2-Mini-UD-Q4_K_XL.gguf
+  moe-cache cfg  : moe_cache_cap=<unset> RESERVE_MB=<unset> ADMIT_AFTER=<unset> THROTTLE=<unset> MAX_BATCH=<unset> STATS=<unset>
+  CPU offload    : not detected (moe-cache captures skipped)
+
+========== SYSTEM RAM ==========
+  mem_total_gib=32.0 mem_available_gib=30.4 server_rss_gib=17.2 swap_total_gib=0.0 swap_used_gib=0.0 server_swap_mib=0
+  swap check     : PASS (no serving-process pages in swap)
+[bench] sampler: temperature=0.6  top_p=0.95  top_k=20  min_p=0.0
+[bench] narrative run 1/5: 658 tok in 5.5s (138.14 decode TPS, ttft 693ms)
+[bench] narrative run 2/5: 1000 tok in 8.4s (136.43 decode TPS, ttft 1038ms)
+[bench] narrative run 3/5: 1000 tok in 8.5s (138.94 decode TPS, ttft 1261ms)
+[bench] narrative run 4/5: 852 tok in 8.8s (110.49 decode TPS, ttft 1041ms)
+[bench] narrative run 5/5: 901 tok in 8.5s (117.95 decode TPS, ttft 841ms)
+[bench] code run 1/5: 346 tok in 2.1s (177.38 decode TPS, ttft 156ms)
+[bench] code run 2/5: 344 tok in 2.0s (197.97 decode TPS, ttft 219ms)
+[bench] code run 3/5: 437 tok in 3.1s (147.61 decode TPS, ttft 173ms)
+[bench] code run 4/5: 376 tok in 2.3s (181.26 decode TPS, ttft 188ms)
+[bench] code run 5/5: 485 tok in 3.0s (170.59 decode TPS, ttft 172ms)
+[bench] capture: tokenizer ratio 1.37 tok/word (haystacks sized by measured tokens, not words)
+[bench] prompt-processing run 1/1: 9992 prompt tok, 2392.2 PP tok/s, ttft 4177ms
+[bench] server refused ignore_eos; forced runs now send min_tokens alone
+
+========== NARRATIVE (prompt=65 chars, max_tokens=1000) ==========
+=== warmups (3) ===
+  warm-1     wall=  8.46s  ttft=  1096ms  toks=1000  wall_TPS=118.15  decode_TPS=135.73
+  warm-2     wall=  2.98s  ttft=   778ms  toks= 357  wall_TPS=119.98  decode_TPS=162.44
+  warm-3     wall=  8.84s  ttft=   987ms  toks=1000  wall_TPS=113.07  decode_TPS=127.28
+
+=== measured (5) ===
+  run-1      wall=  5.46s  ttft=   693ms  toks= 658  wall_TPS=120.61  decode_TPS=138.14
+  run-2      wall=  8.37s  ttft=  1038ms  toks=1000  wall_TPS=119.51  decode_TPS=136.43
+  run-3      wall=  8.46s  ttft=  1261ms  toks=1000  wall_TPS=118.24  decode_TPS=138.94
+  run-4      wall=  8.75s  ttft=  1041ms  toks= 852  wall_TPS= 97.34  decode_TPS=110.49
+  run-5      wall=  8.48s  ttft=   841ms  toks= 901  wall_TPS=106.25  decode_TPS=117.95
+
+=== summary [narrative] (n=5) ===
+  wall_TPS       mean= 112.39   std= 10.20   CV= 9.1%   min=97.34   max=120.61
+  decode_TPS     mean= 128.39   std= 13.24   CV=10.3%   min=110.49   max=138.94
+  TTFT          mean=   975ms  std=  217ms  min=693ms  max=1261ms
+  n-usable      5/5  (runs with >= 250 tokens, 25% of max_tokens=1000)
+  PP tok/s       n/a (long-prompt fallback below)
+
+========== CODE (prompt=78 chars, max_tokens=800) ==========
+=== warmups (3) ===
+  warm-1     wall=  3.37s  ttft=   203ms  toks= 361  wall_TPS=107.27  decode_TPS=114.15
+  warm-2     wall=  2.48s  ttft=   196ms  toks= 364  wall_TPS=146.85  decode_TPS=159.45
+  warm-3     wall=  2.32s  ttft=   202ms  toks= 363  wall_TPS=156.35  decode_TPS=171.24
+
+=== measured (5) ===
+  run-1      wall=  2.11s  ttft=   156ms  toks= 346  wall_TPS=164.24  decode_TPS=177.38
+  run-2      wall=  1.96s  ttft=   219ms  toks= 344  wall_TPS=175.80  decode_TPS=197.97
+  run-3      wall=  3.13s  ttft=   173ms  toks= 437  wall_TPS=139.47  decode_TPS=147.61
+  run-4      wall=  2.26s  ttft=   188ms  toks= 376  wall_TPS=166.21  decode_TPS=181.26
+  run-5      wall=  3.02s  ttft=   172ms  toks= 485  wall_TPS=160.84  decode_TPS=170.59
+
+=== summary [code] (n=5) ===
+  wall_TPS       mean= 161.31   std= 13.41   CV= 8.3%   min=139.47   max=175.80
+  decode_TPS     mean= 174.96   std= 18.32   CV=10.5%   min=147.61   max=197.97
+  TTFT          mean=   182ms  std=   24ms  min=156ms  max=219ms
+  n-usable      5/5  (runs with >= 200 tokens, 25% of max_tokens=800)
+  PP tok/s       n/a (long-prompt fallback below)
+
+========== PROMPT-PROCESSING (fallback target=10000 prompt tokens, max_tokens=16) ==========
+=== measured (1) ===
+  run-1      wall=  4.18s  ttft=  4177ms  prompt_toks=  9992  PP_tok/s=2392.18
+
+=== summary [prompt-processing] (n=1) ===
+  PP tok/s       mean=2392.18   std=  0.00   CV= 0.0%   min=2392.18   max=2392.18
+  TTFT          mean=  4177ms  std=    0ms  min=4177ms  max=4177ms
+
+========== PREFILL-10K (target=10000 prompt tokens, max_tokens=16 warm-up / 128 measured, cache-busted: fresh haystack per run) ==========
+=== warmups (1) ===
+  warm-1     wall=  4.19s  ttft=  4187ms  prompt_toks= 10101  PP_tok/s=2412.49
+  [calibrated: 10101 tok at request=10000 → measured runs request 9900]
+
+=== measured (3) ===
+  [bench] the server refused ignore_eos (HTTP 400: ignore_eos: this engine does not apply token biases - update Maya (./maya.sh --setup)).
+          Forced runs send min_tokens alone from here on; an engine that does not honour it lets the model stop early.
+[bench] forced depth run ended after 4 tokens; remaining depth runs are prompted
+[bench] prefill-10k run 1/3: 9641 prompt tok, 2399.1 prefill tok/s, ttft 4019ms
+[bench] prefill-10k run 2/3: 10000 prompt tok, 1923.2 prefill tok/s, ttft 5200ms
+[bench] prefill-10k run 3/3: 10000 prompt tok, 2157.8 prefill tok/s, ttft 4634ms
+[bench] prefill-90k run 1/1: 96444 prompt tok, 1948.6 prefill tok/s, ttft 49493ms
+  [bench] run-1 ended after 4 of the 128 tokens forced: the server doesn't honour min_tokens. The remaining depth runs ask for a long answer instead (decode-at-depth readings from here on are PROMPTED, not forced, and not comparable with a forced one).
+  run-1      wall=  4.02s  ttft=  4019ms  prompt_toks=  9641  PP_tok/s=2399.07
+  run-2      wall=  5.44s  ttft=  5200ms  prompt_toks= 10000  PP_tok/s=1923.22
+  run-3      wall=  5.50s  ttft=  4634ms  prompt_toks= 10000  PP_tok/s=2157.80
+
+=== summary [prefill-10k] (n=3) ===
+  prefill tok/s  mean=2160.03   std=237.93   CV=11.0%   min=1923.22   max=2399.07
+  decode tok/s @ 10k depth mean= 148.69   std=  0.00   CV= 0.0%   min=148.69   max=148.69
+  (prompted, not forced: 1 run(s) asked for a long answer because the server doesn't honour the forcing; not comparable with a forced reading)
+  TTFT          mean=  4618ms  std=  591ms  min=4019ms  max=5200ms
+
+========== PREFILL-90K (target=90000 prompt tokens, max_tokens=16 warm-up / 128 measured, cache-busted: fresh haystack per run) ==========
+=== warmups (1) ===
+  warm-1     wall= 42.48s  ttft= 42480ms  prompt_toks= 87537  PP_tok/s=2060.64
+  [calibrated: 87537 tok at request=90000 → measured runs request 92532]
+
+=== measured (1) ===
+  run-1      wall= 50.58s  ttft= 49493ms  prompt_toks= 96444  PP_tok/s=1948.64
+
+=== summary [prefill-90k] (n=1) ===
+  prefill tok/s  mean=1948.64   std=  0.00   CV= 0.0%   min=1948.64   max=1948.64
+  decode tok/s @ 90k depth mean= 117.70   std=  0.00   CV= 0.0%   min=117.70   max=117.70
+  (prompted, not forced: 1 run(s) asked for a long answer because the server doesn't honour the forcing; not comparable with a forced reading)
+  TTFT          mean= 49493ms  std=    0ms  min=49493ms  max=49493ms
+
+========== CAPTURE: PCIe ==========
+  decode all rx_mean=13 rx_peak=67 tx_mean=11 tx_peak=164 sm_mean=86.8 memctl_mean=63.5 samples=51
+  decode GPU0 rx_mean=13 rx_peak=67 tx_mean=11 tx_peak=164 sm_mean=86.8 memctl_mean=63.5 samples=51
+  prefill all rx_mean=81 rx_peak=1056 tx_mean=80 tx_peak=4380 sm_mean=96.5 memctl_mean=47.6 samples=70
+  prefill GPU0 rx_mean=81 rx_peak=1056 tx_mean=80 tx_peak=4380 sm_mean=96.5 memctl_mean=47.6 samples=70
+  note: decode and prefill PCIe traffic differ by ~100x on an offloaded MoE —
+        a whole-run mean describes neither. 1 Hz under-reads bursts, so the
+        PEAK is reported next to the mean, not instead of it.
+  link (sampled under load, best observed):
+    GPU0 gen=4/4 width=16/16
+    denominator: ~26778 MB/s practical for a negotiated gen4 x16 link
+                 (per-lane raw x width x 0.85; NOT a theoretical peak)
+    decode rx peak = 67 MB/s = 0.3% of that denominator
+
+========== CAPTURE: VRAM ==========
+  idle=23644 MiB  peak=23652 MiB  post=23652 MiB
+  leak delta (post - idle) = 8 MiB
+  GPU0 23652 MiB (post-run)
+  component split (MiB):
+  CUDA0: total=23652/24576MiB(96%)
+  host CPU busy across the run: 19.9%
+
+========== CAPTURE: DRAFT ACCEPTANCE ==========
+  Strata /metrics, every request in the capture window (warm-ups included): 23 requests
+  drafts accepted 2652 of 5744 (46.2%)
+  engine decode 123.59 tok/s · engine prefill 2062.22 tok/s (output tokens / decode time, prompt tokens read / prompt time)
+
+========== CAPTURE: ENGINE-SIDE TIMINGS ==========
+  no print_timing lines in the log (engine may not emit them at this verbosity)
+
+========== CAPTURE: EXPERT CACHE (moe-cache) ==========
+  skipped: no CPU offload detected — nothing for an expert cache to cache.
+
+========== CAPTURE: INTEGRITY ==========
+  status: OK
+  (no capture-level defect detected — this is NOT a statement about the numbers'
+   quality, only that the measurement machinery did its job)
+  swap check   : PASS (no serving-process pages in swap)
+
+=== GPU state ===
+0, 78 %, 23652 MiB, 24576 MiB, 337.12 W, 65
+
+=== Interconnect (three layers) ===
+  layer 1  driver P2P grant : n/a — 1 GPU(s) visible (single-card run)
+  layer 2  NCCL use         : n/a — no multi-GPU communicator
+  layer 3  engine custom-AR : n/a — no multi-GPU communicator
+
+=== Last 3 SpecDecoding metrics ===

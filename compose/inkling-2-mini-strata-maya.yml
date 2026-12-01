@@ -1,0 +1,74 @@
+services:
+  llama-server:
+    # ===========================================================================
+    # Inkling-2-Mini on Project Maya's maya-ik2 engine (a Strata fork).
+    # Model: unsloth UD-Q4_K_XL GGUF (17.63 GB, NVFP4 experts 0-19, Q8_0 20-23 +
+    # dense) + the model's own DSpark drafter as a GGUF (0.40 GB).
+    # Engine: club-3090's strata-maya image (v1.1.88 release build, maya-ik2).
+    # Text only (Maya's vision encoder is not built into this image). One request
+    # at a time. 262144 ctx = the maintainer's cap for this model.
+    # ⚠️ Always reasons: effort ladder minimal..xhigh, default high; "none" is NOT
+    # off. Model card warns of long reasoning loops, especially when debugging code;
+    # cap output tokens and agent turns in clients. Sampling temp 1.0.
+    # Quality unmeasured (no 8-pack) — incubating upstream.
+    # ===========================================================================
+    image: ghcr.io/noonghunna/strata-maya-club3090@sha256:11f6a0e8b43ad4005aba6f7a235a735253fd2a1b9e96d9b252c4683cc592682f
+    container_name: llama-server
+    restart: unless-stopped
+    init: true
+    # root, so the launcher can write /data; group set to docker's for host access
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/opt/club3090/ik2-entrypoint.sh", "ik2-ud-q4_k_xl"]
+    # ⚠️ No `ulimits: memlock: -1` here: this LXC's hard memlock is 8192 KB, so
+    # docker would fail to set unlimited. maya-ik2 holds every expert in VRAM, so
+    # it should not need a large pinned host allocation; if it does, raise
+    # lxc.prlimit.memlock on pve for LXC 108 (needs a container restart).
+    ports:
+    - 8080:8080
+    environment:
+      CONTEXT: "262144"
+      SETUP_ONLY: "0"
+      REPACK: "0"
+      VERIFY: "1"
+      MAYA_GPUS: "0"
+      # Server defaults written into maya-ik2.json each boot. Left unset on purpose
+      # (effort high, sampling 1.0/1.0, name inkling-2-mini, drafting auto, FP8 KV,
+      # Maya's loop guard on). A request's own reasoning_effort wins.
+      REASONING_EFFORT:
+      TEMP:
+      TOP_P:
+      TOP_K:
+      MIN_P:
+      PRESENCE_PENALTY:
+      REPEAT_PENALTY:
+      SERVED_NAME:
+      LOOP_GUARD:
+      KV:
+      DRAFTING:
+      THREADS:
+      MAYA_MODEL_MANAGEMENT:
+    volumes:
+    - ${MODELS_DIR:-/models}/inkling-2-mini-gguf/unsloth-ud-q4kxl/Inkling-2-Mini-UD-Q4_K_XL.gguf:/gguf/Inkling-2-Mini-UD-Q4_K_XL.gguf:ro
+    - ${MODELS_DIR:-/models}/inkling-2-mini-gguf/unsloth-ud-q4kxl/drafter/dspark-Inkling-2-Mini-Q8_0.gguf:/gguf/dspark-Inkling-2-Mini-Q8_0.gguf:ro
+    - /root/docker/llama-server/maya-data:/data
+    - /root/docker/club-3090/models/inkling-2-mini/strata-maya/launcher:/opt/club3090:ro
+    # Driver libraries — this LXC has no nvidia-container-toolkit; same pattern as
+    # the llama.cpp composes (raw devices + the host driver's .so files).
+    - /usr/lib/x86_64-linux-gnu/libcuda.so.1:/usr/lib/x86_64-linux-gnu/libcuda.so.1:ro
+    - /usr/lib/x86_64-linux-gnu/libcuda.so.${NVIDIA_DRIVER_VER}:/usr/lib/x86_64-linux-gnu/libcuda.so.${NVIDIA_DRIVER_VER}:ro
+    - /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:ro
+    - /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.${NVIDIA_DRIVER_VER}:/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.${NVIDIA_DRIVER_VER}:ro
+    - /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1:ro
+    - /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.${NVIDIA_DRIVER_VER}:/usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.${NVIDIA_DRIVER_VER}:ro
+    devices:
+    - /dev/nvidia0:/dev/nvidia0
+    - /dev/nvidiactl:/dev/nvidiactl
+    - /dev/nvidia-uvm:/dev/nvidia-uvm
+    healthcheck:
+      # Maya answers /v1/models once its server is up. The python probe avoids
+      # depending on curl being present in the image.
+      test: ["CMD-SHELL", "/opt/maya/.venv/bin/python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/v1/models', timeout=5)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 300s
