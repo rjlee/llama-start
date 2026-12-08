@@ -3,3 +3,6 @@ benchmark/results/*.stderr
 fix_compose.py
 __pycache__/
 *.pyc
+*.bak*
+maya-data/
+vllm-cache/
