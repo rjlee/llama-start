@@ -1,0 +1,91 @@
+[autodetect] served model='qwen4-35b-a3b' (from http://localhost:8080/v1/model[s]; set MODEL= to override)
+
+========== CONFIG FINGERPRINT ==========
+  endpoint       : http://localhost:8080  (mode=chat)
+  model          : qwen4-35b-a3b
+  serving pid    : 501887 (largest process in container llama-server)
+  log source     : docker
+  GPUs measured  : all (1 card(s); the serving process uses every card)
+capture: KV cache type unavailable (not in argv, /props or the boot log)
+  moe-cache cfg  : moe_cache_cap=<unset> RESERVE_MB=<unset> ADMIT_AFTER=<unset> THROTTLE=<unset> MAX_BATCH=<unset> STATS=<unset>
+  CPU offload    : not detected (moe-cache captures skipped)
+
+========== SYSTEM RAM ==========
+  mem_total_gib=32.0 mem_available_gib=26.1 server_rss_gib=5.0 swap_total_gib=0.0 swap_used_gib=0.0 server_swap_mib=0
+  swap check     : PASS (no serving-process pages in swap)
+[bench] sampler: temperature=0.6  top_p=0.95  top_k=20  min_p=0.0
+[bench] narrative run 1/5: 939 tok in 97.8s (9.79 decode TPS, ttft 1877ms)
+[bench] narrative run 2/5: 985 tok in 100.5s (10.23 decode TPS, ttft 4234ms)
+[bench] narrative run 3/5: 1000 tok in 100.3s (10.09 decode TPS, ttft 1181ms)
+[bench] narrative run 4/5: 958 tok in 97.0s (9.95 decode TPS, ttft 810ms)
+[bench] narrative run 5/5: 1000 tok in 104.4s (9.65 decode TPS, ttft 776ms)
+[bench] code run 1/5: 747 tok in 54.9s (14.01 decode TPS, ttft 1601ms)
+[bench] code run 2/5: 800 tok in 46.8s (17.55 decode TPS, ttft 1163ms)
+[bench] code run 3/5: 800 tok in 48.9s (16.63 decode TPS, ttft 779ms)
+[bench] code run 4/5: 800 tok in 51.5s (15.87 decode TPS, ttft 1068ms)
+[bench] code run 5/5: 0 tok in 8.2s (0.00 decode TPS, ttft 726ms)
+[bench] WARN code: only 4/5 runs usable (short EOS) — see the summary block
+[bench] capture: token-ratio probe unavailable (no /tokenize, probe failed) — haystacks fall back to the word-count heuristic
+[bench] prefill-10k run 1/3: FAIL: [Errno 104] Connection reset by peer
+[bench] prefill-10k run 2/3: FAIL: [Errno 104] Connection reset by peer
+[bench] prefill-10k run 3/3: FAIL: [Errno 104] Connection reset by peer
+[bench] prefill-90k run 1/1: FAIL: [Errno 104] Connection reset by peer
+[bench] capture: summary hand-off failed ([Errno 2] No such file or directory: '/tmp/tmp.3DyyBkuegL/summary.json.tmp')
+
+========== NARRATIVE (prompt=65 chars, max_tokens=1000) ==========
+=== warmups (3) ===
+  warm-1     wall= 90.07s  ttft=  3108ms  toks= 883  wall_TPS=  9.80  decode_TPS= 10.15
+  warm-2     wall= 83.72s  ttft=  1424ms  toks= 841  wall_TPS= 10.04  decode_TPS= 10.22
+  warm-3     wall=101.77s  ttft=  2166ms  toks=1000  wall_TPS=  9.83  decode_TPS= 10.04
+
+=== measured (5) ===
+  run-1      wall= 97.84s  ttft=  1877ms  toks= 939  wall_TPS=  9.60  decode_TPS=  9.79
+  run-2      wall=100.48s  ttft=  4234ms  toks= 985  wall_TPS=  9.80  decode_TPS= 10.23
+  run-3      wall=100.26s  ttft=  1181ms  toks=1000  wall_TPS=  9.97  decode_TPS= 10.09
+  run-4      wall= 97.05s  ttft=   810ms  toks= 958  wall_TPS=  9.87  decode_TPS=  9.95
+  run-5      wall=104.45s  ttft=   776ms  toks=1000  wall_TPS=  9.57  decode_TPS=  9.65
+
+=== summary [narrative] (n=5) ===
+  wall_TPS       mean=   9.76   std=  0.17   CV= 1.8%   min=9.57   max=9.97
+  decode_TPS     mean=   9.94   std=  0.23   CV= 2.4%   min=9.65   max=10.23
+  TTFT          mean=  1776ms  std= 1444ms  min=776ms  max=4234ms
+  n-usable      5/5  (runs with >= 250 tokens, 25% of max_tokens=1000)
+  PP tok/s       n/a (engine log scrape unavailable; use PP=1 for the long-prompt fallback, or SERVER_LOG=<path> on bare metal)
+
+========== CODE (prompt=78 chars, max_tokens=800) ==========
+=== warmups (3) ===
+  warm-1     wall= 81.67s  ttft=  1187ms  toks= 800  wall_TPS=  9.80  decode_TPS=  9.94
+  warm-2     wall=155.05s  ttft= 15628ms  toks= 800  wall_TPS=  5.16  decode_TPS=  5.74
+  warm-3     wall= 85.31s  ttft=  1572ms  toks= 800  wall_TPS=  9.38  decode_TPS=  9.55
+
+=== measured (5) ===
+  run-1      wall= 54.91s  ttft=  1601ms  toks= 747  wall_TPS= 13.60  decode_TPS= 14.01
+  run-2      wall= 46.76s  ttft=  1163ms  toks= 800  wall_TPS= 17.11  decode_TPS= 17.55
+  run-3      wall= 48.90s  ttft=   779ms  toks= 800  wall_TPS= 16.36  decode_TPS= 16.63
+  run-4      wall= 51.48s  ttft=  1068ms  toks= 800  wall_TPS= 15.54  decode_TPS= 15.87
+  run-5      wall=  8.17s  ttft=   726ms  toks=   0  wall_TPS=  0.00  decode_TPS=  0.00
+
+=== summary [code] (n=5) ===
+  wall_TPS       mean=  12.52   std=  7.12   CV=56.9%   min=0.00   max=17.11
+  decode_TPS     mean=  12.81   std=  7.28   CV=56.8%   min=0.00   max=17.55
+  TTFT          mean=  1068ms  std=  351ms  min=726ms  max=1601ms
+  n-usable      4/5  (runs with >= 200 tokens, 25% of max_tokens=800)
+  ⚠ WARN: 1/5 run(s) EOSed well below max_tokens (tokens=[747, 800, 800, 800, 0]). Decode stats for this shape rest on 4 run(s), not 5 — treat the CV as unreliable.
+           Fix: FORCE_TOKENS=<n> to force a fixed output length, or use a prompt this model answers at length.
+  PP tok/s       n/a (engine log scrape unavailable; use PP=1 for the long-prompt fallback, or SERVER_LOG=<path> on bare metal)
+
+========== PREFILL-10K (target=10000 prompt tokens, max_tokens=16 warm-up / 128 measured, cache-busted: fresh haystack per run) ==========
+=== warmups (1) ===
+  warm-1     FAIL: [Errno 104] Connection reset by peer
+
+=== measured (3) ===
+  run-1    FAIL: [Errno 104] Connection reset by peer
+  run-2    FAIL: [Errno 104] Connection reset by peer
+  run-3    FAIL: [Errno 104] Connection reset by peer
+
+========== PREFILL-90K (target=90000 prompt tokens, max_tokens=16 warm-up / 128 measured, cache-busted: fresh haystack per run) ==========
+=== warmups (1) ===
+  warm-1     FAIL: <urlopen error [Errno 104] Connection reset by peer>
+
+=== measured (1) ===
+  run-1    FAIL: [Errno 104] Connection reset by peer

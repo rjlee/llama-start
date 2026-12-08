@@ -1,0 +1,273 @@
+{
+  "label": "baseline",
+  "started": "2026-11-01T12:08:17+00:00",
+  "endpoint": "http://localhost:8080",
+  "gpu_before": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "driver_version": "595.71.05",
+    "vbios_version": "94.02.4B.00.0B",
+    "pstate": "P2",
+    "clocks.sm": "1695 MHz",
+    "clocks.max.sm": "2100 MHz",
+    "clocks.mem": "9501 MHz",
+    "power.draw": "113.35 W",
+    "power.limit": "350.00 W",
+    "temperature.gpu": "46",
+    "utilization.gpu": "0 %",
+    "memory.used": "18534 MiB",
+    "memory.total": "24576 MiB"
+  },
+  "props": {
+    "total_slots": 1,
+    "model_path": "/models/qwen3.8-27b-gguf/prism-ternary-mtp/Ternary-Bonsai-2-27B-PQ2_0-MTP-Q8_0.gguf",
+    "build_info": "b10776-d00e25258"
+  },
+  "prefill": [
+    {
+      "target_tokens": 2048,
+      "rep": 1,
+      "prompt_n": 2048,
+      "prompt_ms": 1619.254,
+      "prompt_per_second": 1264.78,
+      "wall_s": 1.79,
+      "gpu": {
+        "samples": 4,
+        "power_avg_w": 253.3,
+        "power_peak_w": 331.8,
+        "temp_max_c": 52.0,
+        "sm_clock_avg_mhz": 1808,
+        "sm_clock_max_mhz": 1950.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 76.5
+      }
+    },
+    {
+      "target_tokens": 2048,
+      "rep": 2,
+      "prompt_n": 2048,
+      "prompt_ms": 1625.142,
+      "prompt_per_second": 1260.2,
+      "wall_s": 1.63,
+      "gpu": {
+        "samples": 4,
+        "power_avg_w": 323.0,
+        "power_peak_w": 332.7,
+        "temp_max_c": 52.0,
+        "sm_clock_avg_mhz": 1796,
+        "sm_clock_max_mhz": 1875.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 93.0
+      }
+    },
+    {
+      "target_tokens": 2048,
+      "rep": 3,
+      "prompt_n": 2048,
+      "prompt_ms": 1641.935,
+      "prompt_per_second": 1247.31,
+      "wall_s": 1.65,
+      "gpu": {
+        "samples": 4,
+        "power_avg_w": 325.0,
+        "power_peak_w": 332.7,
+        "temp_max_c": 53.0,
+        "sm_clock_avg_mhz": 1748,
+        "sm_clock_max_mhz": 1755.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 94.8
+      }
+    },
+    {
+      "target_tokens": 2048,
+      "summary": true,
+      "mean_prompt_per_second": 1257.43,
+      "reps": 3
+    },
+    {
+      "target_tokens": 8192,
+      "rep": 1,
+      "prompt_n": 8192,
+      "prompt_ms": 6084.673,
+      "prompt_per_second": 1346.33,
+      "wall_s": 6.1,
+      "gpu": {
+        "samples": 12,
+        "power_avg_w": 334.2,
+        "power_peak_w": 348.4,
+        "temp_max_c": 54.0,
+        "sm_clock_avg_mhz": 1780,
+        "sm_clock_max_mhz": 1950.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 89.7
+      }
+    },
+    {
+      "target_tokens": 8192,
+      "rep": 2,
+      "prompt_n": 8192,
+      "prompt_ms": 6054.409,
+      "prompt_per_second": 1353.06,
+      "wall_s": 6.07,
+      "gpu": {
+        "samples": 12,
+        "power_avg_w": 339.8,
+        "power_peak_w": 348.5,
+        "temp_max_c": 54.0,
+        "sm_clock_avg_mhz": 1775,
+        "sm_clock_max_mhz": 1815.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 98.2
+      }
+    },
+    {
+      "target_tokens": 8192,
+      "rep": 3,
+      "prompt_n": 8192,
+      "prompt_ms": 6058.487,
+      "prompt_per_second": 1352.15,
+      "wall_s": 6.07,
+      "gpu": {
+        "samples": 12,
+        "power_avg_w": 339.5,
+        "power_peak_w": 348.3,
+        "temp_max_c": 55.0,
+        "sm_clock_avg_mhz": 1781,
+        "sm_clock_max_mhz": 1845.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 98.1
+      }
+    },
+    {
+      "target_tokens": 8192,
+      "summary": true,
+      "mean_prompt_per_second": 1350.52,
+      "reps": 3
+    },
+    {
+      "target_tokens": 32768,
+      "rep": 1,
+      "prompt_n": 32768,
+      "prompt_ms": 27741.967,
+      "prompt_per_second": 1181.17,
+      "wall_s": 27.79,
+      "gpu": {
+        "samples": 53,
+        "power_avg_w": 339.8,
+        "power_peak_w": 348.5,
+        "temp_max_c": 58.0,
+        "sm_clock_avg_mhz": 1784,
+        "sm_clock_max_mhz": 1965.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 96.4
+      }
+    },
+    {
+      "target_tokens": 32768,
+      "rep": 2,
+      "prompt_n": 32768,
+      "prompt_ms": 27881.84,
+      "prompt_per_second": 1175.25,
+      "wall_s": 27.93,
+      "gpu": {
+        "samples": 53,
+        "power_avg_w": 344.4,
+        "power_peak_w": 349.8,
+        "temp_max_c": 60.0,
+        "sm_clock_avg_mhz": 1778,
+        "sm_clock_max_mhz": 1965.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 96.7
+      }
+    },
+    {
+      "target_tokens": 32768,
+      "summary": true,
+      "mean_prompt_per_second": 1178.21,
+      "reps": 2
+    }
+  ],
+  "decode": [
+    {
+      "rep": 1,
+      "prompt_n": 512,
+      "predicted_n": 256,
+      "prompt_per_second": 998.14,
+      "predicted_per_second": 136.76,
+      "draft_n": 241,
+      "draft_n_accepted": 194,
+      "content_sha256": "db4aeabdec9250167586a3d7cf1b2d157323316c1acc46534134dee62f403e02",
+      "gpu": {
+        "samples": 5,
+        "power_avg_w": 310.2,
+        "power_peak_w": 344.3,
+        "temp_max_c": 60.0,
+        "sm_clock_avg_mhz": 1770,
+        "sm_clock_max_mhz": 1800.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 78.2
+      }
+    },
+    {
+      "rep": 2,
+      "prompt_n": 512,
+      "predicted_n": 256,
+      "prompt_per_second": 1085.31,
+      "predicted_per_second": 134.47,
+      "draft_n": 245,
+      "draft_n_accepted": 193,
+      "content_sha256": "db4aeabdec9250167586a3d7cf1b2d157323316c1acc46534134dee62f403e02",
+      "gpu": {
+        "samples": 5,
+        "power_avg_w": 337.6,
+        "power_peak_w": 344.3,
+        "temp_max_c": 60.0,
+        "sm_clock_avg_mhz": 1764,
+        "sm_clock_max_mhz": 1770.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 96.4
+      }
+    },
+    {
+      "rep": 3,
+      "prompt_n": 512,
+      "predicted_n": 256,
+      "prompt_per_second": 1078.63,
+      "predicted_per_second": 133.87,
+      "draft_n": 245,
+      "draft_n_accepted": 193,
+      "content_sha256": "db4aeabdec9250167586a3d7cf1b2d157323316c1acc46534134dee62f403e02",
+      "gpu": {
+        "samples": 5,
+        "power_avg_w": 337.9,
+        "power_peak_w": 344.5,
+        "temp_max_c": 60.0,
+        "sm_clock_avg_mhz": 1782,
+        "sm_clock_max_mhz": 1800.0,
+        "mem_clock_avg_mhz": 9501,
+        "util_avg_pct": 94.6
+      }
+    }
+  ],
+  "decode_summary": {
+    "mean_predicted_per_second": 135.03,
+    "content_sha256_stable": true,
+    "content_sha256": "db4aeabdec9250167586a3d7cf1b2d157323316c1acc46534134dee62f403e02",
+    "reps": 3
+  },
+  "gpu_after": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "driver_version": "595.71.05",
+    "vbios_version": "94.02.4B.00.0B",
+    "pstate": "P2",
+    "clocks.sm": "1770 MHz",
+    "clocks.max.sm": "2100 MHz",
+    "clocks.mem": "9501 MHz",
+    "power.draw": "346.38 W",
+    "power.limit": "350.00 W",
+    "temperature.gpu": "60",
+    "utilization.gpu": "95 %",
+    "memory.used": "18534 MiB",
+    "memory.total": "24576 MiB"
+  },
+  "finished": "2026-11-01T12:09:45+00:00"
+}
