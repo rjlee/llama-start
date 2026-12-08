@@ -27,12 +27,18 @@ usage() {
             # Maya-family composes set CONTEXT: "${CONTEXT:-262144}" instead of -c.
             ctx=$(grep -m1 "CONTEXT:" "$f" 2>/dev/null | grep -oE '[0-9]{4,}' || echo "")
         fi
+        if [[ -z "$ctx" ]]; then
+            # vLLM composes set MAX_MODEL_LEN: "${MAX_MODEL_LEN:-200192}".
+            ctx=$(grep -oE 'MAX_MODEL_LEN:-[0-9]+' "$f" 2>/dev/null | grep -oE '[0-9]+' | head -1 || echo "")
+        fi
         ctx="$(( ${ctx:-0} / 1024 ))k"
         np=$(grep -A1 " -np" "$f" 2>/dev/null | tail -1 | sed "s/.*- //;s/'//g;s/\"//g" || echo "")
         [[ -z "$np" ]] && np="auto"
         mtp="N"
         fa="Y"
         if grep -qiE "draft-mtp|multi-token-prediction|mtp:n_max|dspark|drafting" "$f" 2>/dev/null; then mtp="Y"; fi
+        # vLLM composes enable MTP through --speculative-config with method "mtp".
+        if [[ "$mtp" == "N" ]] && grep -qiE 'SPEC_ARGS=.*method.*mtp|\\"method\\":\\"mtp' "$f" 2>/dev/null; then mtp="Y"; fi
 
         bf="$DIR/benchmark/results/$name.json"
         tg="-"
@@ -107,6 +113,14 @@ echo "stopping current llama-server ..."
 docker compose -f "$COMPOSE" down 2>/dev/null || true
 docker rm -f slot-cleaner 2>/dev/null || true
 
+# slot-cleaner polls llama.cpp's /slots endpoint, which vLLM does not have. It
+# would poll forever and never erase anything, so skip it for vLLM composes
+# unless explicitly asked for.
+if [ "$SLOT_CLEANER" = "true" ] && grep -qiE '^\s*image:\s*vllm/' "$COMPOSE"; then
+  echo "note: vLLM engine has no /slots endpoint — starting without slot-cleaner"
+  SLOT_CLEANER=false
+fi
+
 echo "starting with $1 ..."
 if [ "$SLOT_CLEANER" = "true" ]; then
   docker compose -f "$COMPOSE" -f "$DIR/slot-cleaner/compose.slot-cleaner.yml" --profile clean up -d
@@ -114,9 +128,23 @@ else
   docker compose -f "$COMPOSE" up -d
 fi
 
-echo "waiting for health ..."
-for ((i=1; i<=150; i++)); do
+# Wait as long as the compose itself says a first start can take, since a cold
+# vLLM boot compiles kernels (the Qwen4 compose declares start_period: 900s and
+# was measured at 224 s cold on club-3090). A fixed 5m wait reported a false
+# failure on slower first boots.
+_start_period=$(grep -m1 -oE 'start_period:[[:space:]]*[0-9]+' "$COMPOSE" 2>/dev/null | grep -oE '[0-9]+' || true)
+_wait_s=$(( ${_start_period:-180} + 120 ))
+if (( _wait_s < 300 )); then _wait_s=300; fi
+
+echo "waiting for health (up to ${_wait_s}s, from the compose's start_period) ..."
+for ((i=1; i*2<=_wait_s; i++)); do
     sleep 2
+    running=$(docker inspect llama-server --format "{{.State.Running}}" 2>/dev/null || echo "false")
+    if [[ "$running" != "true" ]]; then
+        echo "ERROR: llama-server is not running after $(( i*2 ))s — last logs:"
+        docker logs --tail 40 llama-server 2>&1 || true
+        exit 1
+    fi
     status=$(docker inspect llama-server --format "{{.State.Health.Status}}" 2>/dev/null || echo "")
     if [[ "$status" == "healthy" ]]; then
         echo "llama-server is healthy (model: $1)"
@@ -124,6 +152,7 @@ for ((i=1; i<=150; i++)); do
     fi
 done
 
-echo "WARNING: health check did not become healthy within 5m"
+echo "WARNING: health check did not become healthy within ${_wait_s}s"
 docker ps --filter name=llama --format "{{.Names}} {{.Status}}"
+docker logs --tail 30 llama-server 2>&1 || true
 exit 1
