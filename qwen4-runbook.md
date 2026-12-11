@@ -128,3 +128,14 @@ still open.
    started 2026-12-04).
 6. **Template trap.** Never pass a server-side `--reasoning-effort`: Qwen4's
    renderer 500s on a contradictory pair with `ENABLE_THINKING=false`.
+
+7. **Thinking presence/budget (ported from club-3090, 2026-12-11).** The thinking
+   sampler's presence is 1.5 (not the card's 0.0) and a thinking budget by effort
+   (low 8192 / medium 16384 / high 16384 / xhigh 32768) is applied by two boot-time
+   vLLM patches mounted from the club-3090 clone (`models/qwen3.8-27b/vllm/patches/`).
+   Both fix Qwen4's agent-session narration loop. ⚠️ On this image only the floor
+   applies (16,384; 32,768 at `xhigh`): the Rust frontend builds requests without
+   patch B's Python chat path. `THINKING_BUDGETS=off` disables the budget;
+   `PRESENCE_PENALTY=0.0` restores the card row. Boot logs carry
+   `[effort-budget] v1 … floor=16384`, `[vllm-effort-budget] applied`,
+   `[vllm-default-thinking-budget] applied`.

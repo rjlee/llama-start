@@ -45,6 +45,22 @@ services:
     # medium->high, minimal->low, max->xhigh on the TOP-LEVEL field only
     # (chat_template_kwargs.reasoning_effort is NOT rewritten).
     #
+    # Thinking presence 1.5 and a thinking budget by effort, both ported from
+    # club-3090 (2026-12-08). Presence 1.5: the card's 0.0 makes Qwen4 narrate
+    # in agent sessions that feed prior thinking back ("I'm going to run the
+    # command now", hundreds of times before the tool call), and vLLM has no
+    # forced close near max_tokens. On the captured agent request 5/10 replies
+    # ran to the cap with no tool call at 0.0, 0/30 at 1.5. Cost: more stray
+    # Chinese words in the thinking (answers stay English). PRESENCE_PENALTY=0.0
+    # restores the card row. Budget by effort: low 8192 / medium 16384 / high
+    # 16384 / xhigh 32768 tokens, via the two vllm patches mounted below (B =
+    # effort-aware hook, D = server-side floor). ⚠️ On this image only the FLOOR
+    # applies: the Rust frontend (VLLM_USE_RUST_FRONTEND=1) builds requests
+    # without the Python chat path B hooks, so a request without its own budget
+    # gets the default effort's 16384 (32768 at xhigh), whatever effort it asks
+    # for. An explicit thinking_token_budget still works. THINKING_BUDGET_*=N
+    # overrides a rung; THINKING_BUDGETS=off disables the budget.
+    #
     # This LXC has no nvidia-container-toolkit: raw devices + the host driver's
     # .so files, same pattern as the other composes here. `deploy.resources
     # .devices` from club-3090 is replaced by explicit `devices:` + LD_LIBRARY_PATH.
@@ -96,6 +112,13 @@ services:
       MIN_P: ""
       PRESENCE_PENALTY: ""
       REPEAT_PENALTY: ""
+      # Thinking-budget rungs (bare = pass through; unset keeps the entrypoint's
+      # defaults). See the header.
+      THINKING_BUDGET_LOW:
+      THINKING_BUDGET_MEDIUM:
+      THINKING_BUDGET_HIGH:
+      THINKING_BUDGET_XHIGH:
+      THINKING_BUDGETS:
       VLLM_USE_RUST_FRONTEND: "1"
       VLLM_SPARSE_INDEXER_MAX_LOGITS_MB: "128"
       HF_HUB_OFFLINE: "1"
@@ -118,6 +141,11 @@ services:
     # Published config + modules_to_not_convert for the BF16 indexer
     # (humming ignores AutoRound's extra_config).
     - /root/docker/club-3090/models/qwen4-35b-a3b/vllm-qwen4/patches/config-humming.json:/models/qwen4-35b-a3b-autoround-int4-fp8ple/config.json:ro
+    # Thinking budget by effort (header): the engine-neutral module + the Qwen3.8
+    # slugs' two vLLM patches, applied by the entrypoint at boot.
+    - /root/docker/club-3090/scripts/lib/effort_budget.py:/etc/club3090/effort_budget.py:ro
+    - /root/docker/club-3090/models/qwen3.8-27b/vllm/patches/vllm-effort-budget:/etc/club3090/effort-budget:ro
+    - /root/docker/club-3090/models/qwen3.8-27b/vllm/patches/vllm-default-thinking-budget:/etc/club3090/default-thinking-budget:ro
     # The 11 FP8 n-gram (PLE) shards are served from the SSD pool
     # (ssdpool/qwen4-ple, recordsize 16K, mounted at /ssd-models via LXC 108
     # mp2). With disk_offload every token faults rows in from these files, and
@@ -165,7 +193,7 @@ services:
       _temp="$${TEMP:-$${TEMPERATURE:-}}"
       case "$${ENABLE_THINKING:-true}" in
         true)
-          : "$${_temp:=1.0}" "$${TOP_P:=0.95}" "$${PRESENCE_PENALTY:=0.0}"
+          : "$${_temp:=1.0}" "$${TOP_P:=0.95}" "$${PRESENCE_PENALTY:=1.5}"   # 1.5, not the card's 0.0: header
           _eff="$${REASONING_EFFORT:-high}"
           case "$$_eff" in xhigh|high|low) : ;; *) echo "[thinking] REASONING_EFFORT='$$_eff' must be xhigh, high or low (ENABLE_THINKING=false for off)" >&2; exit 1 ;; esac
           _kw="{\"reasoning_effort\":\"$$_eff\"}"
@@ -179,6 +207,11 @@ services:
       esac
       SAMPLER_ARGS=(--override-generation-config "{\"temperature\":$$_temp,\"top_p\":$${TOP_P},\"top_k\":$${TOP_K:-20},\"min_p\":$${MIN_P:-0.0},\"presence_penalty\":$${PRESENCE_PENALTY},\"repetition_penalty\":$${REPEAT_PENALTY:-1.0}}")
       echo "[layout] model=$${MODEL_SUBDIR} spec_n=$$_spec_n kv=$${KV_CACHE_DTYPE:-fp8} template_kwargs=$$_kw" >&2
+      # Thinking budget by effort (header): export the map, then patch the image
+      # in place. Marker-gated and idempotent; a bad knob refuses the boot.
+      _eb="$$(python3 /etc/club3090/effort_budget.py shell-env --engine vllm --default-effort "$${REASONING_EFFORT:-high}" --low 8192 --medium 16384 --high 16384 --xhigh 32768)" || exit 1; eval "$$_eb"
+      bash /etc/club3090/effort-budget/install.sh || exit 1
+      bash /etc/club3090/default-thinking-budget/install.sh || exit 1
       exec vllm serve "/models/$${MODEL_SUBDIR}" "$$@" \
         --default-chat-template-kwargs "$$_kw" "$${SPEC_ARGS[@]}" "$${SAMPLER_ARGS[@]}"
     - --
